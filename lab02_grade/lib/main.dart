@@ -56,19 +56,23 @@ class GradePage extends StatelessWidget {
               ' · ${gradeFor(avg)}',
             ),
             const SizedBox(height: 16),
-            for (final s in items) ResultCard(student: s),
+              Expanded(
+              child: LayoutBuilder(builder: (context, box) {
+                final cards = [
+                  for (final s in items) ResultCard(student: s),
+                ];
+                if (box.maxWidth > breakpoint) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [for (final c in cards) Expanded(child: c)],
+                  );
+                }
+                return Column(children: cards);
+              }),
+            ),
           ],
         ),
       ),
-    );
-
-    // TODO(Step 5): Wrap the cards in Expanded > LayoutBuilder:
-    //   box.maxWidth > breakpoint → Row of Expanded(child: card),
-    //   otherwise Column of cards. Then delete the `skip:` in
-    //   test/grade_page_test.dart.
-    return Scaffold(
-      appBar: AppBar(title: const Text('Lab L2 · [ID]')),
-      body: const Center(child: Text('TODO: Steps 3–5')),
     );
   }
 }
