@@ -13,6 +13,7 @@ String? validateName(String? value) {
   if (text.length > 50) return 'Max 50 characters';
   return null;
 }
+
 final _digits = RegExp(r'^\d+$');
 // TODO(Step 1) · AC3: empty → 'Required' · not only digits → 'Digits only'
 // (use RegExp(r'^\d+$').hasMatch(text)) · length not 7–10 → 'Must be 7–10 digits'
@@ -24,12 +25,13 @@ String? validateStudentId(String? value) {
   return null;
 }
 
+final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 // TODO(Step 2) · AC4: empty → 'Required' · does not match
 // RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$') → 'Invalid email'
 String? validateEmail(String? value) {
   final text = value?.trim() ?? '';
   if (text.isEmpty) return 'Required';
-  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) return 'Invalid email';
+  if (!_email.hasMatch(text)) return 'Invalid email';
   return null;
 }
 
