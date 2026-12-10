@@ -30,28 +30,33 @@ void main() {
       expect(validateStudentId('6612345'), isNull);
       expect(validateStudentId('6612345678'), isNull);
     });
-  }, skip: 'TODO(Step 1): remove this skip when validateName and validateStudentId are written');
+  });
 
-  group('validateEmail and validateYear (Step 2)', () {
-    test('AC4: e-mail needs text@text.text', () {
-      expect(validateEmail(''), 'Required');
-      expect(validateEmail('nok@mail'), 'Invalid email');
-      expect(validateEmail('nok.mail.com'), 'Invalid email');
-      expect(validateEmail('nok @wu.ac.th'), 'Invalid email');
-      expect(validateEmail('nok@wu.ac.th'), isNull);
-    });
+  group(
+    'validateEmail and validateYear (Step 2)',
+    () {
+      test('AC4: e-mail needs text@text.text', () {
+        expect(validateEmail(''), 'Required');
+        expect(validateEmail('nok@mail'), 'Invalid email');
+        expect(validateEmail('nok.mail.com'), 'Invalid email');
+        expect(validateEmail('nok @wu.ac.th'), 'Invalid email');
+        expect(validateEmail('nok@wu.ac.th'), isNull);
+      });
 
-    test('AC5: year must be a whole number', () {
-      expect(validateYear(''), 'Required');
-      expect(validateYear('two'), 'Numbers only');
-      expect(validateYear('2.5'), 'Numbers only');
-    });
+      test('AC5: year must be a whole number', () {
+        expect(validateYear(''), 'Required');
+        expect(validateYear('two'), 'Numbers only');
+        expect(validateYear('2.5'), 'Numbers only');
+      });
 
-    test('AC5: 0 and 9 are rejected, 1 and 8 are OK', () {
-      expect(validateYear('0'), 'Must be 1–8');
-      expect(validateYear('9'), 'Must be 1–8');
-      expect(validateYear('1'), isNull);
-      expect(validateYear(' 8 '), isNull);
-    });
-  }, skip: 'TODO(Step 2): remove this skip when validateEmail and validateYear are written');
+      test('AC5: 0 and 9 are rejected, 1 and 8 are OK', () {
+        expect(validateYear('0'), 'Must be 1–8');
+        expect(validateYear('9'), 'Must be 1–8');
+        expect(validateYear('1'), isNull);
+        expect(validateYear(' 8 '), isNull);
+      });
+    },
+    skip:
+        'TODO(Step 2): remove this skip when validateEmail and validateYear are written',
+  );
 }
