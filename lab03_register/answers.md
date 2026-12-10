@@ -7,28 +7,28 @@
 ## Q1 · Requirement → โค้ด
 เลือก AC หนึ่งข้อจาก AC3–AC5 ชี้บรรทัดใน `validators.dart` ที่ทำให้ผ่าน และบอกว่า test ใด (ชื่อ test หรือแถวในตาราง) ตรวจ AC นั้น ถ้า requirement เปลี่ยนเป็น “รหัส 8 หลักพอดี” ต้องแก้ตรงไหน?
 
-เลือก **AC3** โดยใน `lib/validators.dart` ฟังก์ชัน `validateStudentId` (บรรทัด 20–26) มีเงื่อนไขบรรทัด 23 (`if (!_digits.hasMatch(text)) return 'Digits only';`) สำหรับตรวจว่าเป็นตัวเลขเท่านั้น และบรรทัด 24 (`if (text.length < 7 || text.length > 10) return 'Must be 7–10 digits';`) สำหรับตรวจความยาว 7–10 หลัก
-ตัวที่ตรวจ AC3 คือ unit test ชื่อ `AC3: student ID with a letter is Digits only` และ `AC3: 6 and 11 digits are rejected, 7 and 10 are OK` ใน `test/validators_test.dart` (บรรทัด 22–32), widget test ชื่อ `AC3: student ID errors` ใน `test/register_page_test.dart` (บรรทัด 49–57) และแถว AC3 ในตารางทดสอบด้านล่าง
+เลือก **AC3** โดยใน `lib/validators.dart` ฟังก์ชัน `validateStudentId` มีเงื่อนไข`if (!_digits.hasMatch(text)) return 'Digits only';`สำหรับตรวจว่าเป็นตัวเลขเท่านั้น และ`if (text.length < 7 || text.length > 10) return 'Must be 7–10 digits';`สำหรับตรวจความยาว 7–10 หลัก
+ตัวที่ตรวจ AC3 คือ unit test ชื่อ `AC3: student ID with a letter is Digits only` และ `AC3: 6 and 11 digits are rejected, 7 and 10 are OK` ใน `test/validators_test.dart` , widget test ชื่อ `AC3: student ID errors` ใน `test/register_page_test.dart`และแถว AC3 ในตารางทดสอบด้านล่าง
 ถ้า requirement เปลี่ยนเป็น “รหัส 8 หลักพอดี” ต้องแก้เงื่อนไขบรรทัด 24 ใน `lib/validators.dart` จาก `if (text.length < 7 || text.length > 10) return 'Must be 7–10 digits';` เป็น `if (text.length != 8) return 'Must be 8 digits';` และแก้ข้อความที่คาดหวังใน test ให้ตรงกัน
 
 ## Q2 · Event flow
 ไล่ตั้งแต่กด Register จนเห็น SnackBar มีอะไรทำงานตามลำดับ? ทำไม `_count++` ต้องอยู่ใน `setState` แต่การแสดง SnackBar ไม่ต้อง?
 
-เมื่อกดปุ่ม `FilledButton` (`lib/main.dart` บรรทัด 97) จะเรียก `onPressed: _register` ซึ่งเข้าไปทำงานใน `_register()` (บรรทัด 106–117) ตามลำดับดังนี้:
-1. บรรทัด 107 เรียก `_formKey.currentState!.validate()` เพื่อรัน validator ของ `TextFormField` ทั้ง 4 ช่อง (บรรทัด 76–95) ถ้ามีช่องใดคืนข้อความ error จะหยุดและ `return` ทันทีโดยไม่เพิ่มตัวนับ
-2. เมื่อผ่านทุกช่อง บรรทัด 108–109 อ่านค่า `name` และ `id` พร้อม `.text.trim()` เพื่อตัดช่องว่างหัวท้าย
-3. บรรทัด 110 เรียก `setState(() => _count++)` เพื่อเพิ่มค่า `_count` และสั่งให้ `build()` ทำงานใหม่ ทำให้ `Text('Registered: $_count')` (บรรทัด 99) เปลี่ยนตัวเลขบนหน้าจอ
-4. บรรทัด 111–113 เรียก `ScaffoldMessenger.of(context).showSnackBar(...)` แสดง SnackBar ข้อความ `'Registered: $name ($id)'` และบรรทัด 114–116 วนลูปล้างข้อความใน controller ทั้ง 4 ช่องด้วย `c.clear()`
+เมื่อกดปุ่ม `FilledButton` `lib/main.dart`จะเรียก `onPressed: _register` ซึ่งเข้าไปทำงานใน `_register()` ตามลำดับดังนี้:
+1. บรรทัด 107 เรียก `_formKey.currentState!.validate()` เพื่อรัน validator ของ `TextFormField` ทั้ง 4 ช่อง ถ้ามีช่องใดคืนข้อความ error จะหยุดและ `return` ทันที
+2. เมื่อผ่านทุกช่อง อ่านค่า `name` และ `id` พร้อม `.text.trim()` เพื่อตัดช่องว่างหัวท้าย
+3. เรียก `setState(() => _count++)` เพื่อเพิ่มค่า `_count` และสั่งให้ `build()` ทำงานใหม่ ทำให้ `Text('Registered: $_count')` (บรรทัด 99) เปลี่ยนตัวเลขบนหน้าจอ
+4. เรียก `ScaffoldMessenger.of(context).showSnackBar(...)` แสดง SnackBar ข้อความ `'Registered: $name ($id)'` และวนลูปล้างข้อความใน controller ทั้ง 4 ช่องด้วย `c.clear()`
 
-เหตุผลที่ `_count++` ต้องอยู่ใน `setState` เพราะ `_count` เป็นตัวแปร state ที่ถูกนำไปสร้าง `Text('Registered: $_count')` ใน `build()` (บรรทัด 99) จึงต้องแจ้ง Flutter ให้ rebuild UI ใหม่เพื่อให้เลขบนจอเปลี่ยนตาม ส่วนการแสดง SnackBar เป็นการสั่ง `ScaffoldMessenger` ให้แสดงแถบแจ้งเตือนชั่วคราวบน `Scaffold` โดยไม่ได้เปลี่ยนตัวแปร state ที่ใช้ใน `build()` จึงไม่ต้องเรียกผ่าน `setState`
+เหตุผลที่ `_count++` ต้องอยู่ใน `setState` เพราะ `_count` เป็นตัวแปร state ที่ถูกนำไปสร้าง `Text('Registered: $_count')` ใน `build()`จึงต้องแจ้ง Flutter ให้ rebuild UI ใหม่เพื่อให้เลขบนจอเปลี่ยนตาม ส่วนการแสดง SnackBar เป็นการสั่ง `ScaffoldMessenger` ให้แสดงแถบแจ้งเตือนชั่วคราวบน `Scaffold` โดยไม่ได้เปลี่ยนตัวแปร state ที่ใช้ใน `build()` จึงไม่ต้องเรียกผ่าน `setState`
 
 ## Q3 · ลำดับการตรวจและค่าขอบ
 ทำไม `validateStudentId` ตรวจ ว่าง → ตัวเลข → ความยาว ตามลำดับนี้? เลือกค่าขอบ 2 ค่าของ Year และ 2 ค่าของ Student ID ที่คุณทดสอบ แล้วบอกว่าทำไมเลือกค่านั้น
 
-`validateStudentId` (`lib/validators.dart` บรรทัด 20–26) ตรวจตามลำดับ ว่าง (บรรทัด 22) → ตัวเลข (บรรทัด 23) → ความยาว (บรรทัด 24) เพื่อรายงานสาเหตุพื้นฐานที่สุดก่อน ถ้าผู้ใช้ยังไม่ได้กรอกเลยต้องได้ `'Required'` แทนที่จะได้ `'Digits only'` หรือ `'Must be 7–10 digits'` และถ้ากรอกมีตัวอักษรปน (เช่น `6a1234` ซึ่งมี 6 ตัวอักษร) การตรวจตัวเลขก่อนทำให้ผู้ใช้เห็น `'Digits only'` ทันทีแทนที่จะหลงไปแก้แค่ความยาว
+`validateStudentId`ตรวจตามลำดับ ว่าง → ตัวเลข → ความยาว เพื่อรายงานสาเหตุพื้นฐานที่สุดก่อน ถ้าผู้ใช้ยังไม่ได้กรอกเลยต้องได้ `'Required'` แทนที่จะได้ `'Digits only'` หรือ `'Must be 7–10 digits'` และถ้ากรอกมีตัวอักษรปน การตรวจตัวเลขก่อนทำให้ผู้ใช้เห็น `'Digits only'` ทันทีแทนที่จะหลงไปแก้แค่ความยาว
 ค่าขอบที่เลือกทดสอบ:
-- **Year (ช่วงที่รับคือ 1–8):** เลือก `0` และ `8` (รวมถึง `9`) เพราะ `0` กับ `1` เป็นรอยต่อขอบล่าง และ `8` กับ `9` เป็นรอยต่อขอบบน เพื่อเช็กทั้งค่าที่อยู่นอกช่วงพอดีและค่าสุดท้ายที่ยังรับได้
-- **Student ID (ช่วงที่รับคือ 7–10 หลัก):** เลือก `61234` / `661234` (น้อยกว่า 7 หลัก) และ `6612345` (7 หลัก) รวมถึง `6612345678` (10 หลัก) กับ `66123456789` (11 หลัก) ใน unit test เพื่อตรวจสอบขอบล่างและขอบบนว่าไม่เกิดข้อผิดพลาดแบบ off-by-one
+- **Year:** เลือก `0` และ `8` (รวมถึง `9`) เพราะ `0` กับ `1` เป็นรอยต่อขอบล่าง และ `8` กับ `9` เป็นรอยต่อขอบบน เพื่อเช็กทั้งค่าที่อยู่นอกช่วงพอดีและค่าสุดท้ายที่ยังรับได้
+- **Student ID:** เลือก `61234` / `661234` (น้อยกว่า 7 หลัก) และ `6612345` (7 หลัก) รวมถึง `6612345678` (10 หลัก) กับ `66123456789` (11 หลัก) ใน unit test เพื่อตรวจสอบขอบล่างและขอบบนว่าไม่เกิดข้อผิดพลาดแบบ off-by-one
 
 ## ตารางทดสอบ
 
