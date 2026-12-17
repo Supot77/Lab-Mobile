@@ -38,4 +38,4 @@ I/flutter ( 4389): Detail: dispose
 | Lifecycle | เปิดแถว → ปุ่ม Home → เปิดแอปอีกครั้ง → back | initState → paused → dispose | ทดสอบบน emulator (`Medium_Phone_API_37.0`) และ `flutter test` แล้ว: ได้ log จริงเรียงตาม `Detail: initState` → `App: paused` → `Detail: dispose` |
 
 ## การใช้ AI
-ใช้ AI (Antigravity) ช่วยเขียนโค้ดตามขั้นตอน Lab L4, เปิด emulator และรัน `flutter analyze` / `flutter test` เพื่อตรวจความถูกต้อง, รวมถึงช่วยเรียบเรียงคำตอบ Q1–Q3 และตารางทดสอบใน `answers.md` จากโค้ดและผลทดสอบจริง
+ใช้ AI (Antigravity) ช่วยเขียนโค้ดตามขั้นตอน Lab L4, เปิด emulator และรัน `flutter analyze` / `flutter test` เพื่อตรวจความถูกต้อง
