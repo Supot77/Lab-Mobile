@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/task.dart';
 import 'add_screen.dart';
-
-// TODO(Step 7): Add `import 'detail_screen.dart';`
+import 'detail_screen.dart';
 
 /// S1: the start screen and the hub of the navigation map.
 class HomeScreen extends StatefulWidget {
@@ -25,7 +24,14 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _tasks.add(task));
   }
 
-  // TODO(Step 7): Add `Future<void> _openDetail(Task t) async { ... }`
+  Future<void> _openDetail(Task t) async {
+    final done = await Navigator.push(
+      context,
+      MaterialPageRoute<bool>(builder: (_) => DetailScreen(task: t)),
+    );
+    if (!mounted || done != true) return;
+    setState(() => t.done = true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +39,12 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(title: const Text('Lab L4 · 67125013')),
       body: ListView(
         children: [
-          for (final t in _tasks) ListTile(title: Text(t.title)),
+          for (final t in _tasks)
+            ListTile(
+              title: Text(t.title),
+              subtitle: Text(t.status),
+              onTap: () => _openDetail(t),
+            ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
