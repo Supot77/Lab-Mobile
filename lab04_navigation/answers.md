@@ -19,23 +19,23 @@
 ## Q3 · Lifecycle
 log ของคุณแสดงลำดับอะไร (วาง log จริง) เพราะอะไร และแอปจริงควรบันทึกอะไรใน `onPause`?
 
-ลำดับ log จริงที่ได้จาก `flutter test` (เคส `Lifecycle: log reads initState, paused, dispose` ใน `test/widget_test.dart` บรรทัด 162–165 และ stdout จากเทส Detail) คือ:
+ลำดับ log จริงที่ได้จาก Debug Console ขณะรันบน emulator (`Medium_Phone_API_37.0`) คือ:
 ```text
-Detail: initState
-App: paused
-Detail: dispose
+I/flutter ( 4389): Detail: initState
+I/flutter ( 4389): App: paused
+I/flutter ( 4389): Detail: dispose
 ```
-เรียงลำดับนี้เพราะ `initState()` ทำงานครั้งเดียวตอน push หน้า `DetailScreen` เข้ามา จากนั้นเมื่อแอปไปอยู่เบื้องหลัง `AppLifecycleListener` จะเรียก `onPause` และเมื่อกด back ปิดหน้า `DetailScreen` ออกจาก stack ตัว `dispose()` จึงทำงานเป็นลำดับสุดท้าย ในแอปจริงควรใช้ `onPause` เพื่อบันทึกข้อมูลที่ผู้ใช้แก้ไขค้างไว้หรือสถานะล่าสุดลงเครื่อง/ฐานข้อมูล (เช่น ฉบับร่างข้อความ หรือความคืบหน้า) ก่อนแอปถูกพักการทำงาน
+เรียงลำดับนี้เพราะ `initState()` ทำงานครั้งเดียวตอน push หน้า `DetailScreen` เข้ามา จากนั้นเมื่อกดปุ่ม Home ให้แอปไปอยู่เบื้องหลัง `AppLifecycleListener` จะเรียก `onPause` และเมื่อเปิดแอปกลับมาแล้วกด back ปิดหน้า `DetailScreen` ออกจาก stack ตัว `dispose()` จึงทำงานเป็นลำดับสุดท้าย ในแอปจริงควรใช้ `onPause` เพื่อบันทึกข้อมูลที่ผู้ใช้แก้ไขค้างไว้หรือสถานะล่าสุดลงเครื่อง/ฐานข้อมูล (เช่น ฉบับร่างข้อความ หรือความคืบหน้า) ก่อนแอปถูกพักการทำงาน
 
 ## ตารางทดสอบ
 
 | ประเภท | input หรือการกระทำ | ผลที่คาดหวัง | ผลจริง |
 |---|---|---|---|
-| Normal | + → พิมพ์ “Lab report” → Enter | แถวใหม่ “Lab report” สถานะ Open | ผ่านใน `flutter test` (`Normal: + then "Lab report" then Enter adds an Open row`): ออกจาก `AddScreen` กลับมา Home พบ `"Lab report"` และสถานะ `"Open"` ครบ 2 แถว |
-| Boundary | + → พิมพ์แต่ช่องว่าง → Enter | อยู่หน้า Add ไม่มีอะไรเพิ่ม | ผ่านใน `flutter test` (`Boundary: only spaces then Enter stays on Add, adds nothing`): ยังอยู่หน้า `AddScreen` และเมื่อกด back มี `ListTile` เหลือ 1 แถวเท่าเดิม |
-| Failure | + → กดลูกศร back โดยไม่พิมพ์ | กลับ Home ลิสต์ไม่เปลี่ยน ไม่ crash | ผ่านใน `flutter test` (`Failure: back arrow with nothing typed leaves list unchanged`): ไม่เกิด exception กลับมาหน้า Home และมีเฉพาะ `"Read T4 notes"` 1 แถว |
-| Normal | แตะแถว → Mark done | แถวนั้นแสดง Done | ผ่านใน `flutter test` (`Normal: tap a row then Mark done shows Done`): แถวแสดง `"Done"` 1 แถว และไม่เหลือ `"Open"` |
-| Lifecycle | เปิดแถว → ปุ่ม Home → เปิดแอปอีกครั้ง → back | initState → paused → dispose | ผ่านใน `flutter test` (`Lifecycle: log reads initState, paused, dispose`): log จริงเรียงตรงตาม `['Detail: initState', 'App: paused', 'Detail: dispose']` |
+| Normal | + → พิมพ์ “Lab report” → Enter | แถวใหม่ “Lab report” สถานะ Open | ทดสอบบน emulator (`Medium_Phone_API_37.0`) และ `flutter test` แล้ว: กลับมาหน้า Home แสดงแถวใหม่ `Lab report` สถานะ `Open` (รวมเป็น 2 แถว) |
+| Boundary | + → พิมพ์แต่ช่องว่าง → Enter | อยู่หน้า Add ไม่มีอะไรเพิ่ม | ทดสอบบน emulator และ `flutter test` แล้ว: ยังค้างอยู่หน้า `Add · 67125013` ไม่มีรายการถูกเพิ่ม |
+| Failure | + → กดลูกศร back โดยไม่พิมพ์ | กลับ Home ลิสต์ไม่เปลี่ยน ไม่ crash | ทดสอบบน emulator และ `flutter test` แล้ว: กลับมาหน้า Home ลิสต์ยังมี 2 แถวเท่าเดิม (`Read T4 notes`, `Lab report`) และไม่ crash |
+| Normal | แตะแถว → Mark done | แถวนั้นแสดง Done | ทดสอบบน emulator และ `flutter test` แล้ว: แถว `Read T4 notes` เปลี่ยนสถานะจาก `Open` เป็น `Done` |
+| Lifecycle | เปิดแถว → ปุ่ม Home → เปิดแอปอีกครั้ง → back | initState → paused → dispose | ทดสอบบน emulator (`Medium_Phone_API_37.0`) และ `flutter test` แล้ว: ได้ log จริงเรียงตาม `Detail: initState` → `App: paused` → `Detail: dispose` |
 
 ## การใช้ AI
-ใช้ AI (Antigravity) ช่วยเขียนโค้ดตามขั้นตอน Lab L4, รัน `flutter analyze` และ `flutter test` เพื่อตรวจความถูกต้อง, รวมถึงช่วยเรียบเรียงคำตอบ Q1–Q3 และตารางทดสอบใน `answers.md` จากโค้ดและผลทดสอบจริง
+ใช้ AI (Antigravity) ช่วยเขียนโค้ดตามขั้นตอน Lab L4, เปิด emulator และรัน `flutter analyze` / `flutter test` เพื่อตรวจความถูกต้อง, รวมถึงช่วยเรียบเรียงคำตอบ Q1–Q3 และตารางทดสอบใน `answers.md` จากโค้ดและผลทดสอบจริง
